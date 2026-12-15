@@ -160,6 +160,14 @@
     "componentName": "Drawer"
   },
   {
+    "tag": "df-demo-datepicker-responsive",
+    "importName": "DfDemoDatepickerResponsive",
+    "importFile": "./datepicker/responsive/datepicker-responsive",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-responsive",
+    "title": "Responsive range picker",
+    "componentName": "Datepicker"
+  },
+  {
     "tag": "df-demo-modal-mobile",
     "importName": "DfDemoModalMobile",
     "importFile": "./modal/mobile/modal-mobile",

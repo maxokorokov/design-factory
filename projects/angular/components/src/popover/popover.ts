@@ -152,6 +152,20 @@ export class DfPopover extends AgnosWidgetDirective<PopoverWidget> {
   readonly animated = input(true, { transform: booleanAttribute });
 
   /**
+   * Whether Tab and Shift+Tab cycle inside the popover instead of leaving it.
+   * @defaultValue `false`
+   * @since 23.0
+   */
+  readonly trapFocus = input(false, { transform: booleanAttribute });
+
+  /**
+   * Element used to position the popover instead of its anchor. Clicks inside it do not close the popover.
+   * @defaultValue `undefined`
+   * @since 23.0
+   */
+  readonly positionTarget = input<HTMLElement>();
+
+  /**
    * Whether the popover is open.
    * @defaultValue `false`
    */
@@ -168,6 +182,8 @@ export class DfPopover extends AgnosWidgetDirective<PopoverWidget> {
   readonly hidden = output<void>();
 
   protected readonly anchorElement = signal<HTMLElement | undefined>(undefined);
+  /** Element that opens the popover through the API, used instead of an anchor. */
+  protected readonly triggerElement = signal<HTMLElement | undefined>(undefined);
   protected readonly anchorDisabled$: ReturnType<typeof writable<boolean>>;
   protected readonly headerId$: ReturnType<typeof writable<string>>;
   protected readonly content = contentChild.required(TemplateRef, { descendants: false });
@@ -192,6 +208,8 @@ export class DfPopover extends AgnosWidgetDirective<PopoverWidget> {
     this.headerId$ = headerId$;
 
     useDirectiveForElement(this.anchorElement, this.directives.anchorDirective);
+    useDirectiveForElement(this.triggerElement, this.directives.triggerDirective);
+    useDirectiveForElement(this.positionTarget, this.directives.positionTargetDirective);
 
     const applicationRef = inject(ApplicationRef);
     const document = inject(DOCUMENT);
@@ -205,7 +223,10 @@ export class DfPopover extends AgnosWidgetDirective<PopoverWidget> {
           const hostElement = document.createElement('df-popover-window');
           const parent =
             container === 'body'
-              ? resolveOverlayContainer(this.anchorElement() ?? elementRef.nativeElement, document.body)
+              ? resolveOverlayContainer(
+                  this.anchorElement() ?? this.triggerElement() ?? elementRef.nativeElement,
+                  document.body
+                )
               : elementRef.nativeElement;
           parent.appendChild(hostElement);
           const popoverWindow = createComponent(DfPopoverWindow, {

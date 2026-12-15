@@ -161,6 +161,13 @@ export interface ModalProps<TResult = unknown> {
   onDismissed: (reason: ModalDismissReason) => void;
 
   /**
+   * Called when the modal is fully shown, after its visual enter transition.
+   *
+   * @defaultValue `() => {}`
+   */
+  onShown: () => void;
+
+  /**
    * Called when the modal is fully hidden, after its visual exit transition and native dialog closure.
    *
    * @defaultValue `() => {}`
@@ -257,6 +264,7 @@ const defaultConfig: ModalProps = {
   disableUserDismissal: false,
   onClosed: noop,
   onDismissed: noop,
+  onShown: noop,
   onHidden: noop
 };
 
@@ -275,6 +283,7 @@ const configValidator: ConfigValidator<ModalProps> = {
   },
   onClosed: typeFunction,
   onDismissed: typeFunction,
+  onShown: typeFunction,
   onHidden: typeFunction
 };
 
@@ -293,6 +302,7 @@ const createModalWidget = <TResult = void>(config?: PropsConfig<ModalProps<TResu
       disableUserDismissal$,
       onClosed$,
       onDismissed$,
+      onShown$,
       onHidden$,
       ...stateProps
     },
@@ -415,6 +425,7 @@ const createModalWidget = <TResult = void>(config?: PropsConfig<ModalProps<TResu
           }
           return dialogClassTransition(element, direction, animated, signal, context);
         },
+        onShown: () => onShown$()(),
         onHidden: () => {
           // A cleanup callback can open a new cycle, which needs a fresh hidden promise.
           const hidden = pendingHidden;

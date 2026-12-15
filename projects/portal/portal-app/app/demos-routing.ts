@@ -159,6 +159,13 @@ export default [
       import('@design-factory/df-portal-demo/tags/df-demo-fonts-weight').then((m) => m.NgbdFontsWeight)
   },
   {
+    path: 'datepicker-responsive',
+    loadComponent: () =>
+      import('@design-factory/df-portal-demo/tags/df-demo-datepicker-responsive').then(
+        (m) => m.DfDemoDatepickerResponsive
+      )
+  },
+  {
     path: 'modal-mobile',
     loadComponent: () =>
       import('@design-factory/df-portal-demo/tags/df-demo-modal-mobile').then((m) => m.DfDemoModalMobile)

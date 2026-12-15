@@ -6,13 +6,13 @@ test('disabled days and month navigation @legacy', async ({
   setView,
   snapshot,
   blurActiveElement,
-  DatepickerPO
+  DatepickerLegacyPO
 }) => {
   await setView({ media: 'xs' });
   await page.clock.setFixedTime('2024-01-01T12:00:00Z');
   await page.goto('/datepicker/disabled');
 
-  const calendar = DatepickerPO.get();
+  const calendar = DatepickerLegacyPO.get();
   const selected = calendar.day({ year: 2024, month: 4, day: 15 });
   const disabled = calendar.day({ year: 2024, month: 4, day: 16 });
   await expect(selected).toHaveAttribute('aria-selected', 'true');

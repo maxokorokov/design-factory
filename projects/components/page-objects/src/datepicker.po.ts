@@ -11,14 +11,12 @@ export type DatepickerDate = {
   day: number;
 };
 
-/** Shared locators for the ng-bootstrap-based datepicker, using English labels and Gregorian dates. */
+/** Shared locators for Design Factory datepickers, using English labels and Gregorian dates. */
 export abstract class DatepickerPO extends BasePO {
-  /** Returns the datepicker root selector. */
-  override getComponentSelector(): string {
-    return 'ngb-datepicker';
-  }
+  /** Accessible names of the previous and next controls. */
+  protected abstract readonly navigationLabels: { previous: string; next: string };
 
-  /** Displayed month grids, in DOM order. */
+  /** Displayed grids, in DOM order. */
   get months(): Locator {
     return this.locatorRoot.getByRole('grid');
   }
@@ -45,18 +43,75 @@ export abstract class DatepickerPO extends BasePO {
 
   /** Previous-month control, located by its default English accessible name. */
   get previousMonthButton(): Locator {
-    return this.locatorRoot.getByRole('button', { name: 'Previous month', exact: true });
+    return this.locatorRoot.getByRole('button', { name: this.navigationLabels.previous, exact: true });
   }
 
   /** Next-month control, located by its default English accessible name. */
   get nextMonthButton(): Locator {
-    return this.locatorRoot.getByRole('button', { name: 'Next month', exact: true });
+    return this.locatorRoot.getByRole('button', { name: this.navigationLabels.next, exact: true });
+  }
+}
+
+/** Page object for DF's legacy ng-bootstrap-based datepicker, inline or inside an open popup. */
+export class DfDatepickerLegacyPO extends DatepickerPO {
+  protected readonly navigationLabels = { previous: 'Previous month', next: 'Next month' };
+
+  /** Returns the datepicker root selector. */
+  override getComponentSelector(): string {
+    return 'ngb-datepicker';
   }
 }
 
 /**
- * Page object for DF's legacy ng-bootstrap datepicker, inline or inside an open popup.
+ * Page object for the DF inline calendar (`df-datepicker`).
  * Day and navigation locators assume the default English locale and Gregorian calendar.
- * @see https://design-factory.amadeus.net/components/datepicker-deprecated
+ * @see https://design-factory.amadeus.net/components/datepicker
  */
-export class DfDatepickerPO extends DatepickerPO {}
+export class DfDatepickerPO extends DatepickerPO {
+  protected readonly navigationLabels = { previous: 'Previous', next: 'Next' };
+
+  /** Returns the datepicker root selector. */
+  override getComponentSelector(): string {
+    return 'df-datepicker';
+  }
+
+  /** Heading button switching to the months view; its text is the displayed month. */
+  get zoomMonthButton(): Locator {
+    return this.locatorRoot.locator('.df-datepicker-zoom-month');
+  }
+
+  /** Heading button switching to the years view; its text is the displayed year or year page. */
+  get zoomYearButton(): Locator {
+    return this.locatorRoot.locator('.df-datepicker-zoom-year');
+  }
+
+  /** Month or year heading of each displayed grid, in DOM order. */
+  get titles(): Locator {
+    return this.locatorRoot.locator('.df-datepicker-title');
+  }
+
+  /** Day, month or year cells of every displayed grid, excluding empty positions. */
+  get cells(): Locator {
+    return this.locatorRoot.locator('.df-datepicker-cell:not(.df-datepicker-cell-empty)');
+  }
+
+  /** Cells marked as selected. */
+  get selectedCells(): Locator {
+    return this.locatorRoot.locator('.df-datepicker-cell[aria-selected="true"]');
+  }
+
+  /** The cell reached with Tab. */
+  get tabbableCell(): Locator {
+    return this.locatorRoot.locator('.df-datepicker-cell[tabindex="0"]');
+  }
+
+  /** Locates a month of the months view by its English accessible label, for example `'May 2026'`. */
+  monthCell(label: string): Locator {
+    return this.month().getByRole('gridcell', { name: label, exact: true });
+  }
+
+  /** Locates a year of the years view. */
+  yearCell(year: number): Locator {
+    return this.month().getByRole('gridcell', { name: `${year}`, exact: true });
+  }
+}

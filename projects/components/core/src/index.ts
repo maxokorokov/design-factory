@@ -14,6 +14,7 @@ export * from './components/slider';
 export * from './components/toast';
 export * from './components/tree';
 export * from './components/drawer';
+export * from './components/datepicker';
 
 // config
 export * from './config';

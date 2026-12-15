@@ -407,10 +407,11 @@ class APIDocVisitor {
         canHaveModifiers(statement) && getModifiers(statement)?.some((mod) => mod.kind === SyntaxKind.ExportKeyword)
     );
 
+    const configTypeName = this.configTypeName(exported);
     const entries = exported.reduce<ApiEntry[]>((directivesSoFar, statement) => {
       if (isClassDeclaration(statement)) {
         return directivesSoFar.concat(this.visitClassDeclaration(fileName, statement));
-      } else if (isInterfaceDeclaration(statement)) {
+      } else if (isInterfaceDeclaration(statement) && statement.name.text !== configTypeName) {
         return directivesSoFar.concat(this.visitInterfaceDeclaration(fileName, statement));
       }
 
@@ -421,7 +422,6 @@ class APIDocVisitor {
     // functions built from `provideDfComponentConfig<DfXConfig>(...)`, not as a class.
     // Detect it by that structural marker (independent of filename) and collect a
     // single Configuration entry.
-    const configTypeName = this.configTypeName(exported);
     if (configTypeName) {
       entries.push(...this.visitConfigFile(fileName, exported, configTypeName));
     }
@@ -481,20 +481,22 @@ class APIDocVisitor {
   }
 
   /**
-   * Build a single `Configuration` entry for a DF component config. The config type
-   * alias (e.g. `DfAccordionConfig`, identified by the `provideDfComponentConfig` marker)
+   * Build a single `Configuration` entry for a DF component config. The config interface
+   * or type alias (e.g. `DfAccordionConfig`, identified by the `provideDfComponentConfig` marker)
    * names the entry, supplies its description and its configurable properties (resolved
    * through its `Pick<CoreProps, …>`); the exported, documented, callable `provide*`/
    * `inject*` consts become its methods. `@internal` members are skipped.
    */
   visitConfigFile(fileName: string, exported: Statement[], configTypeName: string): ApiEntry[] {
-    const typeAlias = exported.filter(isTypeAliasDeclaration).find((alias) => alias.name.text === configTypeName);
-    if (!typeAlias) {
+    const config = exported
+      .filter((statement) => isTypeAliasDeclaration(statement) || isInterfaceDeclaration(statement))
+      .find((declaration) => declaration.name.text === configTypeName);
+    if (!config) {
       return [];
     }
-    const aliasSymbol = this.typeChecker.getSymbolAtLocation(typeAlias.name);
-    const aliasTags = getJsDocTags(aliasSymbol);
-    if (aliasTags.internal) {
+    const configSymbol = this.typeChecker.getSymbolAtLocation(config.name);
+    const configTags = getJsDocTags(configSymbol);
+    if (configTags.internal) {
       return [];
     }
 
@@ -505,24 +507,20 @@ class APIDocVisitor {
     return [
       {
         fileName,
-        className: typeAlias.name.text,
-        description: this.describe(aliasSymbol),
-        ...aliasTags,
-        typeParameter: getTypeParameter(this.program, typeAlias.name),
+        className: config.name.text,
+        description: this.describe(configSymbol),
+        ...configTags,
+        typeParameter: getTypeParameter(this.program, config.name),
         type: 'Configuration',
         methods,
-        properties: this.visitConfigProperties(typeAlias)
+        properties: this.visitConfigProperties(config)
       }
     ];
   }
 
-  /**
-   * Resolve the configurable properties of a config type alias. The alias is a
-   * `Pick<CoreProps, …>`, so its members carry their type and JSDoc from the underlying
-   * core props interface. `@internal` members are skipped; the list is sorted by name.
-   */
-  visitConfigProperties(typeAlias: TypeAliasDeclaration): Member[] {
-    const type = this.typeChecker.getTypeAtLocation(typeAlias.name);
+  /** Resolve inherited and picked properties as well as fields declared directly on the config. */
+  visitConfigProperties(config: TypeAliasDeclaration | InterfaceDeclaration): Member[] {
+    const type = this.typeChecker.getTypeAtLocation(config.name);
     const properties: Member[] = [];
     for (const property of type.getProperties()) {
       const declaration = property.getDeclarations()?.[0];

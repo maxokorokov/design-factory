@@ -75,6 +75,25 @@ class PopoverStaticHeaderIdHostComponent {
   readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
 }
 
+@Component({
+  template: `
+    <input #target />
+    <button #trigger [dfPopover]="popover">Trigger</button>
+    <df-popover #popover [animated]="false" [trapFocus]="true" [positionTarget]="target">
+      <ng-template>
+        <button id="first">First</button>
+        <button id="last">Last</button>
+      </ng-template>
+    </df-popover>
+  `,
+  imports: [DfPopover, DfPopoverAnchor]
+})
+class PopoverTrapFocusHostComponent {
+  readonly popover = viewChild.required<DfPopover>('popover');
+  readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
+  readonly target = viewChild.required<ElementRef<HTMLInputElement>>('target');
+}
+
 const destroyed = vi.fn();
 
 @Component({
@@ -323,6 +342,28 @@ describe('DfPopover', () => {
       }
     }
   );
+
+  it('cycles focus with trapFocus and keeps the popover open on clicks inside its position target', async () => {
+    const fixture = TestBed.createComponent(PopoverTrapFocusHostComponent);
+    await fixture.whenStable();
+    const { popover, target } = fixture.componentInstance;
+    await popover().open();
+    await fixture.whenStable();
+    const window = fixture.nativeElement.querySelector('df-popover-window') as HTMLElement;
+    const first = window.querySelector<HTMLButtonElement>('#first')!;
+    const last = window.querySelector<HTMLButtonElement>('#last')!;
+
+    last.focus();
+    last.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(first);
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(last);
+
+    target().nativeElement.click();
+    expect(popover().isOpen()).toBe(true);
+
+    fixture.destroy();
+  });
 
   it('renders its direct template, header/body components and accessible heading without an arrow', async () => {
     const fixture = TestBed.createComponent(PopoverHostComponent);

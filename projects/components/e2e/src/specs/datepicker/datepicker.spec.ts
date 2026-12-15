@@ -6,13 +6,13 @@ test('datepicker with a selected date @legacy', async ({
   setView,
   snapshot,
   blurActiveElement,
-  DatepickerPO
+  DatepickerLegacyPO
 }) => {
   await setView({ media: 'xs' });
   await page.clock.setFixedTime('2024-01-01T12:00:00Z');
   await page.goto('/datepicker');
 
-  const calendar = DatepickerPO.get();
+  const calendar = DatepickerLegacyPO.get();
   await expect(calendar.day({ year: 2024, month: 4, day: 15 })).toHaveAttribute('aria-selected', 'true');
   await snapshot.expect({
     crop: { target: calendar.locatorRoot, padding: 8 }

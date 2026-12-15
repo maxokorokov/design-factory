@@ -12,6 +12,7 @@ import type { TreeProps } from './components/tree/tree';
 import type { CarouselProps } from './components/carousel';
 import type { CollapseProps } from './components/collapse';
 import type { DrawerProps } from './components/drawer/drawer';
+import type { DatepickerProps } from './components/datepicker/datepicker';
 
 /**
  * A utility type that makes all properties of an object type `T` optional,
@@ -148,4 +149,8 @@ export type WidgetsConfig = {
    * drawer widget config
    */
   drawer: DrawerProps;
+  /**
+   * datepicker widget config
+   */
+  datepicker: DatepickerProps;
 };

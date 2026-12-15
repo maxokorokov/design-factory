@@ -38,6 +38,8 @@
     "./card/radio": "./card/card-radio.scss",
     "./checkbox": "./checkbox/checkbox.scss",
     "./checkbox-group": "./checkbox/checkbox-group.scss",
+    "./datepicker": "./datepicker/datepicker.scss",
+    "./datepicker/date-input": "./datepicker/date-input.scss",
     "./dropdown": "./dropdown/dropdown.scss",
     "./form-field": "./form-field/form-field.scss",
     "./label": "./label/label.scss",

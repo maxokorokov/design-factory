@@ -253,6 +253,14 @@ describe('api doc test suite', () => {
     expect(docs.ModernService.methods.map((m) => m.name)).toEqual(['doModern']);
   });
 
+  it('includes provider and injection helpers when the config is an interface', () => {
+    const docs = apiDoc(['./scripts/api-doc-test-cases/interface-config.ts']);
+    expect(Object.keys(docs)).toEqual(['CalendarConfig']);
+    expect(docs.CalendarConfig.type).toBe('Configuration');
+    expect(docs.CalendarConfig.properties.map((p) => p.name)).toEqual(['label']);
+    expect(docs.CalendarConfig.methods.map((m) => m.name)).toEqual(['provideCalendarConfig', 'injectCalendarConfig']);
+  });
+
   it('should document a config (detected by the provideDfComponentConfig marker, not filename)', () => {
     const docs = apiDoc(['./scripts/api-doc-test-cases/widget-config-marker.ts']);
 

@@ -96,7 +96,14 @@ class ModalConfigOverrideHost {
 
 @Component({
   template: `
-    <df-modal #modal [animated]="false" (closed)="onClosed($event)" (dismissed)="onDismissed($event)">
+    <df-modal
+      #modal
+      [animated]="false"
+      (closed)="onClosed($event)"
+      (dismissed)="onDismissed($event)"
+      (shown)="onShown()"
+      (hidden)="onHidden()"
+    >
       <ng-template>
         <df-modal-header>Lifecycle modal</df-modal-header>
       </ng-template>
@@ -108,6 +115,8 @@ class ModalLifecycleHost {
   readonly modal = viewChild.required(DfModal);
   readonly onClosed = vi.fn();
   readonly onDismissed = vi.fn();
+  readonly onShown = vi.fn();
+  readonly onHidden = vi.fn();
 }
 
 const declarativeContentDestroyed = vi.fn();
@@ -394,6 +403,23 @@ describe('DfModal', () => {
       expect(component.onClosed).toHaveBeenCalledOnce();
       expect(component.onClosed).toHaveBeenCalledWith(result);
       expect(component.onDismissed).not.toHaveBeenCalled();
+    });
+
+    test('should emit shown after opening and hidden after closing', async () => {
+      const fixture = TestBed.createComponent(ModalLifecycleHost);
+      await fixture.whenStable();
+
+      const component = fixture.componentInstance;
+      const modal = component.modal();
+      modal.open();
+
+      await vi.waitFor(() => expect(component.onShown).toHaveBeenCalledOnce());
+      expect(component.onHidden).not.toHaveBeenCalled();
+
+      modal.close();
+
+      await vi.waitFor(() => expect(component.onHidden).toHaveBeenCalledOnce());
+      expect(component.onShown).toHaveBeenCalledOnce();
     });
 
     test('should dismiss with a reason', async () => {

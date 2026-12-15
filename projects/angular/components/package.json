@@ -17,6 +17,7 @@
     "./buttongroup": "./src/buttongroup/index.ts",
     "./card": "./src/card/index.ts",
     "./checkbox": "./src/checkbox/index.ts",
+    "./datepicker": "./src/datepicker/index.ts",
     "./drawer": "./src/drawer/index.ts",
     "./dropdown": "./src/dropdown/index.ts",
     "./form-field": "./src/form-field/index.ts",

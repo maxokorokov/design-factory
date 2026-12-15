@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
 import { test } from '../../test';
 
-test('disabled dates and arrows ignore pointer activation @legacy', async ({ page, setView, DatepickerPO }) => {
+test('disabled dates and arrows ignore pointer activation @legacy', async ({ page, setView, DatepickerLegacyPO }) => {
   await setView({ media: 'xs' });
   await page.clock.setFixedTime('2024-01-01T12:00:00Z');
   await page.goto('/datepicker/disabled/interactions');
 
-  const calendar = DatepickerPO.get();
+  const calendar = DatepickerLegacyPO.get();
   const selected = calendar.day({ year: 2024, month: 4, day: 15 });
   const output = page.getByRole('status');
   await expect(selected).toHaveAttribute('aria-selected', 'true');
@@ -38,13 +38,13 @@ test('disabled dates and arrows ignore pointer activation @legacy', async ({ pag
 test('keyboard respects date bounds and rejects disabled selections @legacy', async ({
   page,
   setView,
-  DatepickerPO
+  DatepickerLegacyPO
 }) => {
   await setView({ media: 'xs' });
   await page.clock.setFixedTime('2024-01-01T12:00:00Z');
   await page.goto('/datepicker/disabled/interactions');
 
-  const calendar = DatepickerPO.get();
+  const calendar = DatepickerLegacyPO.get();
   const before = page.getByRole('button', { name: 'Before datepicker' });
   const after = page.getByRole('button', { name: 'After datepicker' });
   const selected = calendar.day({ year: 2024, month: 4, day: 15 });
@@ -73,7 +73,7 @@ test('keyboard respects date bounds and rejects disabled selections @legacy', as
   await expect(output).toHaveText('{ "year": 2024, "month": 4, "day": 17 }');
 
   const minimum = calendar.day({ year: 2024, month: 4, day: 10 });
-  for (const key of ['PageUp', 'ArrowLeft', 'ArrowUp', 'Alt+PageUp', 'Home']) {
+  for (const key of ['Shift+Home', 'PageUp', 'ArrowLeft', 'ArrowUp', 'Alt+PageUp', 'Home']) {
     await page.keyboard.press(key);
     await expect(minimum).toBeFocused();
   }
@@ -82,7 +82,7 @@ test('keyboard respects date bounds and rejects disabled selections @legacy', as
   await expect(output).toHaveText('{ "year": 2024, "month": 4, "day": 10 }');
 
   const maximum = calendar.day({ year: 2024, month: 4, day: 20 });
-  for (const key of ['PageDown', 'ArrowRight', 'ArrowDown', 'Alt+PageDown', 'End']) {
+  for (const key of ['Shift+End', 'PageDown', 'ArrowRight', 'ArrowDown', 'Alt+PageDown', 'End']) {
     await page.keyboard.press(key);
     await expect(maximum).toBeFocused();
   }

@@ -33,7 +33,7 @@ class DfInputStyles {}
  *
  * @internal
  */
-function useDfInputStyles(): void {
+export function ɵuseDfInputStyles(): void {
   useComponentStyles(DfInputStyles);
 }
 /**
@@ -164,7 +164,7 @@ export class DfInput implements FormValueControl<string>, DfFormFieldControlRefe
   constructor() {
     this.host.reset = () => this.value.set('');
     this.host.empty = computed(() => !this.value());
-    useDfInputStyles();
+    ɵuseDfInputStyles();
   }
 
   /**
@@ -237,7 +237,7 @@ export class DfNumberInput implements FormValueControl<number | null>, DfFormFie
   constructor() {
     this.host.reset = () => this.value.set(null);
     this.host.empty = computed(() => this.value() === null);
-    useDfInputStyles();
+    ɵuseDfInputStyles();
   }
 
   /**

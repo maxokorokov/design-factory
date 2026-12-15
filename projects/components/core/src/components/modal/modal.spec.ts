@@ -269,17 +269,20 @@ describe('Modal', () => {
     );
 
     test('should synchronize the native dialog with modal state', async () => {
+      const onShown = vi.fn();
       const onHidden = vi.fn();
-      const modal = createModal({ props: { animated: false, onHidden } });
+      const modal = createModal({ props: { animated: false, onShown, onHidden } });
       const dialog = document.body.appendChild(document.createElement('dialog'));
       const directive = modal.directives.dialogDirective(dialog);
       await Promise.resolve();
+      expect(onShown).not.toHaveBeenCalled();
       expect(onHidden).not.toHaveBeenCalled();
 
       const ref = modal.api.open();
 
       expect(dialog.open).toBe(true);
       expect(dialog.classList.contains('df-modal-show')).toBe(true);
+      await vi.waitFor(() => expect(onShown).toHaveBeenCalledOnce());
 
       modal.api.close();
 

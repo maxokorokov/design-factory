@@ -79,7 +79,7 @@ Ensure that focus returns to the control that triggered the calendar when it clo
 
 Expose today, the selected date or dates, and unavailable dates **programmatically**. For ranges, communicate the **start and end** and any incomplete selection. Preserve a clear distinction between the **focused date and the selected date**.
 
-Announce the new view and period concisely, for example “Choose year, 2016 to 2033”, then “Choose month, 2026”, then “May 2026”. A month/year choice changes browsing context, not the committed date. Announce the final date or range when it is actually committed, avoiding duplicate speech.
+Announce the new view and period concisely, for example “Choose year, 2016 to 2027”, then “Choose month, 2026”, then “May 2026”. A month/year choice changes browsing context, not the committed date. Announce the final date or range when it is actually committed, avoiding duplicate speech.
 
 <df-md-img containmode url="/assets/img/components/datepicker/accessibility/date_states_light.webp" darkurl="/assets/img/components/datepicker/accessibility/date_states_dark.webp" alt="Datepicker date states" widthpx="712" heightpx="200" widthpct="100"></df-md-img>
 

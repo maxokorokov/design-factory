@@ -331,6 +331,12 @@ export class DfModal extends AgnosWidgetDirective<ModalWidget<unknown>> implemen
    */
   readonly dismissed = output<DfModalDismissReason>();
 
+  /**
+   * Emitted after the enter transition finishes.
+   * @since 23.0
+   */
+  readonly shown = output<void>();
+
   /** Emitted after the exit transition finishes and the native dialog closes. */
   readonly hidden = output<void>();
 
@@ -351,6 +357,11 @@ export class DfModal extends AgnosWidgetDirective<ModalWidget<unknown>> implemen
           onDismissed: (reason) => {
             if (!this.destroyRef.destroyed) {
               this.dismissed.emit(reason);
+            }
+          },
+          onShown: () => {
+            if (!this.destroyRef.destroyed) {
+              this.shown.emit();
             }
           },
           onHidden: () => {

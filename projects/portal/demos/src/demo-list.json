@@ -1496,6 +1496,158 @@
     "componentName": "Collapse"
   },
   {
+    "tag": "df-demo-datepicker-basic",
+    "importName": "DfDemoDatepickerBasic",
+    "importFile": "./datepicker/basic/datepicker-basic",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-basic",
+    "title": "Basic usage",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-selection",
+    "importName": "DfDemoDatepickerSelection",
+    "importFile": "./datepicker/selection/datepicker-selection",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-selection",
+    "title": "Reading and changing a date",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-range-input",
+    "importName": "DfDemoDatepickerRangeInput",
+    "importFile": "./datepicker/range-input/datepicker-range-input",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-range-input",
+    "title": "Editing a date range",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-composed-range",
+    "importName": "DfDemoDatepickerComposedRange",
+    "importFile": "./datepicker/composed-range/datepicker-composed-range",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-composed-range",
+    "title": "Composing a range with two date inputs",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-formats",
+    "importName": "DfDemoDatepickerFormats",
+    "importFile": "./datepicker/formats/datepicker-formats",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-formats",
+    "title": "Date formats and custom adapters",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-states",
+    "importName": "DfDemoDatepickerStates",
+    "importFile": "./datepicker/states/datepicker-states",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-states",
+    "title": "Field sizes and states",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-validation",
+    "importName": "DfDemoDatepickerValidation",
+    "importFile": "./datepicker/validation/datepicker-validation",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-validation",
+    "title": "Forms and validation",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-constraints",
+    "importName": "DfDemoDatepickerConstraints",
+    "importFile": "./datepicker/constraints/datepicker-constraints",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-constraints",
+    "title": "Changing available dates",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-inline",
+    "importName": "DfDemoDatepickerInline",
+    "importFile": "./datepicker/inline/datepicker-inline",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-inline",
+    "title": "Inline selection",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-calendar-options",
+    "importName": "DfDemoDatepickerCalendarOptions",
+    "importFile": "./datepicker/calendar-options/datepicker-calendar-options",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-calendar-options",
+    "title": "Calendar layout",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-navigation",
+    "importName": "DfDemoDatepickerNavigation",
+    "importFile": "./datepicker/navigation/datepicker-navigation",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-navigation",
+    "title": "Navigation and zoom",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-templates",
+    "importName": "DfDemoDatepickerTemplates",
+    "importFile": "./datepicker/templates/datepicker-templates",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-templates",
+    "title": "Fares and custom cells",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-range-template",
+    "importName": "DfDemoDatepickerRangeTemplate",
+    "importFile": "./datepicker/range-template/datepicker-range-template",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-range-template",
+    "title": "Custom range content",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-panel",
+    "importName": "DfDemoDatepickerPanel",
+    "importFile": "./datepicker/panel/datepicker-panel",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-panel",
+    "title": "Opening and positioning a panel",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-panel-content",
+    "importName": "DfDemoDatepickerPanelContent",
+    "importFile": "./datepicker/panel-content/datepicker-panel-content",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-panel-content",
+    "title": "Header and footer templates",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-apply-cancel",
+    "importName": "DfDemoDatepickerApplyCancel",
+    "importFile": "./datepicker/apply-cancel/datepicker-apply-cancel",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-apply-cancel",
+    "title": "Apply or cancel a draft",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-shared-dates",
+    "importName": "DfDemoDatepickerSharedDates",
+    "importFile": "./datepicker/shared-dates/datepicker-shared-dates",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-shared-dates",
+    "title": "Sharing a calendar across independent dates",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-shared-panel",
+    "importName": "DfDemoDatepickerSharedPanel",
+    "importFile": "./datepicker/shared-panel/datepicker-shared-panel",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-shared-panel",
+    "title": "Sharing a calendar across flights",
+    "componentName": "Datepicker"
+  },
+  {
+    "tag": "df-demo-datepicker-controlled-calendar",
+    "importName": "DfDemoDatepickerControlledCalendar",
+    "importFile": "./datepicker/controlled-calendar/datepicker-controlled-calendar",
+    "importFileFromDemo": "@design-factory/df-portal-demo/tags/df-demo-datepicker-controlled-calendar",
+    "title": "Choosing individual dates",
+    "componentName": "Datepicker"
+  },
+  {
     "tag": "df-demo-datepicker-deprecated-basic",
     "importName": "NgbdDatepickerBasic",
     "importFile": "./datepicker-deprecated/basic/datepicker-basic",

@@ -3,6 +3,29 @@ import { ɵDfInputHost } from './input';
 import { DfFormField } from '@design-factory/angular/form-field';
 import { DfIconButton } from '@design-factory/angular/button';
 import { ɵxmark } from '@design-factory/angular/icon';
+import { useComponentStyles } from '@design-factory/angular/internals';
+
+/**
+ * Shared styles for the input group component.
+ *
+ * @internal
+ */
+@Component({
+  selector: 'df-input-group-styles',
+  encapsulation: ViewEncapsulation.None,
+  styles: "@use '@design-factory/components-styles/input-group';",
+  template: ''
+})
+class DfInputGroupStyles {}
+
+/**
+ * Hook to apply the shared input group styles to a component.
+ *
+ * @internal
+ */
+export function ɵuseDfInputGroupStyles(): void {
+  useComponentStyles(DfInputGroupStyles);
+}
 
 /**
  * A directive that can be used to add an element at the start of an input group.
@@ -97,13 +120,11 @@ export class DfInputClear {
  */
 @Component({
   selector: 'df-input-group',
-  encapsulation: ViewEncapsulation.None,
   host: {
     class: 'df-input-group',
     '[class.df-input-group-sm]': 'sizeApplied() === "sm"',
     '[class.df-input-group-lg]': 'sizeApplied() === "lg"'
   },
-  styles: "@use '@design-factory/components-styles/input-group';",
   template: `
     <ng-content select="[dfAddonStart]" />
     <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus, @angular-eslint/template/click-events-have-key-events -->
@@ -123,4 +144,8 @@ export class DfInputGroup {
    */
   readonly size = input<'sm' | 'md' | 'lg'>();
   private readonly sizeApplied = () => this.size() ?? this.formField?.['sizeApplied']() ?? 'md';
+
+  constructor() {
+    ɵuseDfInputGroupStyles();
+  }
 }

@@ -8,9 +8,9 @@ test.describe('range selection @legacy', () => {
     await page.goto('/datepicker/range');
   });
 
-  test('selects a range with the keyboard and returns focus to the trigger', async ({ page, DatepickerPO }) => {
+  test('selects a range with the keyboard and returns focus to the trigger', async ({ page, DatepickerLegacyPO }) => {
     const toggle = page.getByRole('button', { name: 'Toggle datepicker', exact: true });
-    const calendar = DatepickerPO.get();
+    const calendar = DatepickerLegacyPO.get();
     const start = calendar.day({ year: 2024, month: 4, day: 15 });
     const end = calendar.day({ year: 2024, month: 4, day: 16 });
 
@@ -40,11 +40,11 @@ test.describe('range selection @legacy', () => {
     await expect(toggle).toBeFocused();
   });
 
-  test('keeps the calendar open when automatic closing is disabled', async ({ page, DatepickerPO }) => {
+  test('keeps the calendar open when automatic closing is disabled', async ({ page, DatepickerLegacyPO }) => {
     // Disable automatic closing, then open the calendar.
     await page.getByLabel('Close after selecting the end date').uncheck();
     await page.getByRole('button', { name: 'Toggle datepicker', exact: true }).click();
-    const calendar = DatepickerPO.get();
+    const calendar = DatepickerLegacyPO.get();
     // Select both ends of the range without dismissing the calendar.
     await calendar.day({ year: 2024, month: 4, day: 15 }).click();
     await calendar.day({ year: 2024, month: 4, day: 18 }).click();
@@ -57,20 +57,20 @@ test.describe('range selection @legacy', () => {
     await expect(page.getByRole('button', { name: 'Toggle datepicker', exact: true })).toBeFocused();
   });
 
-  test('uses typed dates when reopening the calendar', async ({ page, DatepickerPO }) => {
+  test('uses typed dates when reopening the calendar', async ({ page, DatepickerLegacyPO }) => {
     // Enter a range in another month before opening the calendar.
     await page.getByLabel('From date:', { exact: true }).fill('10/6/2024');
     await page.getByLabel('To date:', { exact: true }).fill('12/6/2024');
     // Open at the typed start date.
     await page.getByRole('button', { name: 'Toggle datepicker', exact: true }).click();
-    await expect(DatepickerPO.get().day({ year: 2024, month: 6, day: 10 })).toBeFocused();
+    await expect(DatepickerLegacyPO.get().day({ year: 2024, month: 6, day: 10 })).toBeFocused();
   });
 
-  test('opened popup with a selected range', async ({ page, DatepickerPO, snapshot }) => {
+  test('opened popup with a selected range', async ({ page, DatepickerLegacyPO, snapshot }) => {
     // Keep the popup open while selecting both ends of the range.
     await page.getByLabel('Close after selecting the end date').uncheck();
     await page.getByRole('button', { name: 'Toggle datepicker', exact: true }).click();
-    const calendar = DatepickerPO.get();
+    const calendar = DatepickerLegacyPO.get();
     await calendar.day({ year: 2024, month: 4, day: 15 }).click();
     await calendar.day({ year: 2024, month: 4, day: 18 }).click();
 

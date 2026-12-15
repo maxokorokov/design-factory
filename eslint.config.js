@@ -32,7 +32,9 @@ export default defineConfig(
       'projects/portal/portal-app/scripts/**',
       'projects/components/core/scripts/**',
       'projects/react/*/scripts/**',
-      'projects/angular/components/schematics/component-migration/**/test-cases/**'
+      'projects/angular/components/schematics/component-migration/**/test-cases/**',
+      // review-only examples, intentionally outside any tsconfig
+      'doc/datepicker-api/examples/**'
     ]
   },
   eslintConfigPrettier,

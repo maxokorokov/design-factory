@@ -27,8 +27,8 @@ import {
   DfCollapseLegacyPO,
   DfAlertLegacyPO,
   DfAlertPO,
+  DfDatepickerLegacyPO,
   DfDatepickerPO,
-  DatepickerPO,
   DfDrawerPO,
   DfDropdownLegacyPO,
   DfDropdownPO,
@@ -122,7 +122,8 @@ export type ComponentFixtures = {
   ButtonGroupPO: ComponentPO<ButtonGroupPO>;
   CarouselPO: ComponentPO<CarouselPO>;
   CollapsePO: ComponentPO<CollapsePO>;
-  DatepickerPO: ComponentPO<DatepickerPO>;
+  DatepickerPO: ComponentPO<DfDatepickerPO>;
+  DatepickerLegacyPO: ComponentPO<DfDatepickerLegacyPO>;
   RadioPO: ComponentPO<RadioPO>;
   RatingPO: ComponentPO<RatingPO>;
   ScrollspyPO: ComponentPO<ScrollspyPO>;
@@ -197,10 +198,16 @@ export const componentFixtures: Fixtures<ComponentFixtures, object, PlaywrightTe
     await use(createComponentPO(page, DfCollapseLegacyPO));
   },
   DatepickerPO: async ({ legacy, page }, use) => {
-    if (!legacy) {
-      throw new Error('DatepickerPO is only available in the Legacy project');
+    if (legacy) {
+      throw new Error('Legacy DatepickerPO is not supported, use DatepickerLegacyPO');
     }
     await use(createComponentPO(page, DfDatepickerPO));
+  },
+  DatepickerLegacyPO: async ({ legacy, page }, use) => {
+    if (!legacy) {
+      throw new Error('DatepickerLegacyPO is only available in the Legacy project');
+    }
+    await use(createComponentPO(page, DfDatepickerLegacyPO));
   },
   RatingPO: async ({ legacy, page }, use) => {
     await use(createComponentPO<RatingPO>(page, legacy ? DfRatingLegacyPO : DfRatingPO));

@@ -63,3 +63,11 @@ Inside an open modal, `container="body"` renders the popover in the modal dialog
 layer above the modal. As with the default container, the modal edges can clip it.
 
 <df-demo-popover-container-wrapped layout="compact"></df-demo-popover-container-wrapped>
+
+# Position target and focus trap
+
+Set `[positionTarget]` to position the popover against another element than its trigger, such as the field that the
+trigger belongs to. Clicks inside the position target do not close the popover.
+
+Set `trapFocus` to keep Tab and Shift+Tab inside the popover instead of moving focus back to the page. Use it only when
+the popover content is a self-contained task, such as picking a date, that users complete or dismiss with Escape.

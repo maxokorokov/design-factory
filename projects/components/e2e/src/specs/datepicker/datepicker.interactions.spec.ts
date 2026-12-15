@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
 import { test } from '../../test';
 
-test('datepicker keyboard navigation and selection @legacy', async ({ page, setView, DatepickerPO }) => {
+test('datepicker keyboard navigation and selection @legacy', async ({ page, setView, DatepickerLegacyPO }) => {
   await setView({ media: 'xs' });
   await page.clock.setFixedTime('2024-01-01T12:00:00Z');
   await page.goto('/datepicker/interactions');
 
-  const calendar = DatepickerPO.get();
+  const calendar = DatepickerLegacyPO.get();
   const before = page.getByRole('button', { name: 'Before datepicker' });
   const after = page.getByRole('button', { name: 'After datepicker' });
   const previous = calendar.previousMonthButton;

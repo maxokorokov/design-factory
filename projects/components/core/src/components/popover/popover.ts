@@ -1,4 +1,4 @@
-import { computed, readable, writable } from '@amadeus-it-group/tansu';
+import { computed, derived, readable, writable } from '@amadeus-it-group/tansu';
 import { createEscapeStackDirective } from '../../services/escapeStack';
 import {
   autoPlacements,
@@ -13,6 +13,7 @@ import type { ConfigValidator, Directive, PropsConfig, SSRHTMLElement, Widget, W
 import {
   browserDirective,
   createAttributesDirective,
+  createBrowserStoreDirective,
   directiveSubscribe,
   mergeDirectives
 } from '../../utils/directive';
@@ -73,6 +74,11 @@ interface PopoverCommonPropsAndState {
    * Whether showing and hiding the popover should be animated.
    */
   animated: boolean;
+
+  /**
+   * Whether Tab and Shift+Tab cycle inside the popover window instead of leaving it.
+   */
+  trapFocus: boolean;
 }
 
 /**
@@ -125,7 +131,19 @@ export interface PopoverApi {
  * DOM directives provided by the popover widget.
  */
 export interface PopoverDirectives {
+  /**
+   * Element that toggles the popover on click. It is also the trigger and, without position target, the positioning reference.
+   */
   anchorDirective: Directive<void, SSRHTMLElement>;
+  /**
+   * Element that opens the popover through the API: it receives the ARIA attributes, focus on close, and is the positioning
+   * reference without position target. Use either `anchorDirective` or `triggerDirective`, not both.
+   */
+  triggerDirective: Directive<void, SSRHTMLElement>;
+  /**
+   * Element used as positioning reference instead of the anchor or trigger. Clicks inside it do not close the popover.
+   */
+  positionTargetDirective: Directive<void, SSRHTMLElement>;
   windowDirective: Directive<void, SSRHTMLElement>;
   headingDirective: Directive<void, SSRHTMLElement>;
 }
@@ -143,7 +161,8 @@ const defaultPopoverConfig: PopoverProps = {
   container: null,
   size: 'md',
   disabled: false,
-  animated: true
+  animated: true,
+  trapFocus: false
 };
 
 const popoverConfigValidator: ConfigValidator<PopoverProps> = {
@@ -157,7 +176,8 @@ const popoverConfigValidator: ConfigValidator<PopoverProps> = {
   container: createTypeEnum<'body' | null>(['body', null]),
   size: createTypeEnum<PopoverSize>(['sm', 'md', 'lg']),
   disabled: typeBoolean,
-  animated: typeBoolean
+  animated: typeBoolean,
+  trapFocus: typeBoolean
 };
 
 /**
@@ -179,6 +199,7 @@ export const createPopover: WidgetFactory<PopoverWidget> = createWidgetFactory(
         size$,
         disabled$,
         animated$,
+        trapFocus$,
         id$: dirtyId$,
         headingId$: dirtyHeadingId$,
         ...stateProps
@@ -207,11 +228,24 @@ export const createPopover: WidgetFactory<PopoverWidget> = createWidgetFactory(
     const id$ = idWithDefault(dirtyId$);
     const headingId$ = idWithDefault(dirtyHeadingId$);
 
-    let referenceElement: HTMLElement | undefined;
+    const { directive: triggerElementDirective, element$: triggerElement$ } = createBrowserStoreDirective();
+    const { directive: positionTargetElementDirective, element$: positionTargetElement$ } =
+      createBrowserStoreDirective();
     let windowElement: HTMLElement | undefined;
     const hasHeading$ = writable(false);
 
+    const positionReferenceSubscription$ = derived(
+      computed(() => positionTargetElement$() ?? triggerElement$()),
+      (element, set) => {
+        const instance = element ? positioning.directives.referenceDirective(element) : undefined;
+        set(undefined);
+        return () => instance?.destroy?.();
+      },
+      undefined
+    );
+
     const close = (animated?: boolean, restoreOnBody = false): Promise<void> => {
+      const referenceElement = triggerElement$();
       const activeElement = typeof document === 'undefined' ? null : document.activeElement;
       const focusWasInside = !!windowElement && !!activeElement && windowElement.contains(activeElement);
       const focusIsOnBody =
@@ -248,24 +282,13 @@ export const createPopover: WidgetFactory<PopoverWidget> = createWidgetFactory(
       }
     });
 
-    const referenceElementDirective = browserDirective((element: HTMLElement) => {
-      referenceElement = element;
-      return {
-        destroy() {
-          if (referenceElement === element) {
-            referenceElement = undefined;
-          }
-        }
-      };
-    });
-
     const windowElementDirective = browserDirective((element: HTMLElement) => {
       windowElement = element;
       const removeClickListener = addEvent(
         document.documentElement,
         'click',
         (event: MouseEvent) => {
-          if (visible$() && !isLogicallyInside(event, [referenceElement, windowElement])) {
+          if (visible$() && !isLogicallyInside(event, [triggerElement$(), positionTargetElement$(), windowElement])) {
             void close(undefined, true);
           }
         },
@@ -273,7 +296,7 @@ export const createPopover: WidgetFactory<PopoverWidget> = createWidgetFactory(
       );
       const removeTabOrderEvent = addAnchoredTabOrder({
         isActive: visible$,
-        anchor: () => referenceElement,
+        anchor: triggerElement$,
         content: () => windowElement,
         focusLast: () => {
           const last = windowElement && getTabbableElements(windowElement).at(-1);
@@ -318,11 +341,6 @@ export const createPopover: WidgetFactory<PopoverWidget> = createWidgetFactory(
         'aria-controls': computed(() => (!transition.stores.hidden$() ? id$() : undefined))
       },
       events: {
-        click: () => {
-          if (!disabled$()) {
-            void toggle();
-          }
-        },
         keydown: (event) => {
           const keyboardEvent = event;
           if (
@@ -330,7 +348,6 @@ export const createPopover: WidgetFactory<PopoverWidget> = createWidgetFactory(
             keyboardEvent.key !== 'Tab' ||
             keyboardEvent.shiftKey ||
             !visible$() ||
-            !referenceElement ||
             !windowElement
           ) {
             return;
@@ -345,6 +362,16 @@ export const createPopover: WidgetFactory<PopoverWidget> = createWidgetFactory(
       }
     }));
 
+    const anchorClickDirective = createAttributesDirective(() => ({
+      events: {
+        click: () => {
+          if (!disabled$()) {
+            void toggle();
+          }
+        }
+      }
+    }));
+
     const windowEventsDirective = createAttributesDirective(() => ({
       attributes: {
         id: id$,
@@ -354,11 +381,26 @@ export const createPopover: WidgetFactory<PopoverWidget> = createWidgetFactory(
       events: {
         keydown: (event) => {
           const keyboardEvent = event;
-          if (keyboardEvent.defaultPrevented || keyboardEvent.key !== 'Tab' || !windowElement || !referenceElement) {
+          const referenceElement = triggerElement$();
+          if (keyboardEvent.defaultPrevented || keyboardEvent.key !== 'Tab' || !windowElement) {
             return;
           }
           const tabbableElements = getTabbableElements(windowElement);
-          if (!tabbableElements.length) {
+          if (trapFocus$()) {
+            const first = tabbableElements[0];
+            const last = tabbableElements.at(-1);
+            if (!first || !last) {
+              keyboardEvent.preventDefault();
+            } else if (keyboardEvent.shiftKey && keyboardEvent.target === first) {
+              keyboardEvent.preventDefault();
+              last.focus();
+            } else if (!keyboardEvent.shiftKey && keyboardEvent.target === last) {
+              keyboardEvent.preventDefault();
+              first.focus();
+            }
+            return;
+          }
+          if (!tabbableElements.length || !referenceElement) {
             return;
           }
           if (keyboardEvent.shiftKey && keyboardEvent.target === tabbableElements[0]) {
@@ -375,6 +417,13 @@ export const createPopover: WidgetFactory<PopoverWidget> = createWidgetFactory(
       }
     }));
 
+    const triggerDirective = mergeDirectives(
+      triggerElementDirective,
+      directiveSubscribe(positionReferenceSubscription$),
+      directiveSubscribe(singleOpenSubscription$),
+      referenceEventsDirective
+    );
+
     return {
       ...stateStores<PopoverState>({
         opened$: visible$,
@@ -386,6 +435,7 @@ export const createPopover: WidgetFactory<PopoverWidget> = createWidgetFactory(
         size$,
         disabled$,
         animated$,
+        trapFocus$,
         visible$: transition.stores.visible$,
         hidden$: transition.stores.hidden$
       }),
@@ -396,11 +446,11 @@ export const createPopover: WidgetFactory<PopoverWidget> = createWidgetFactory(
         toggle
       },
       directives: {
-        anchorDirective: mergeDirectives(
-          positioning.directives.referenceDirective,
-          referenceElementDirective,
-          directiveSubscribe(singleOpenSubscription$),
-          referenceEventsDirective
+        anchorDirective: mergeDirectives(triggerDirective, anchorClickDirective),
+        triggerDirective,
+        positionTargetDirective: mergeDirectives(
+          positionTargetElementDirective,
+          directiveSubscribe(positionReferenceSubscription$)
         ),
         windowDirective: mergeDirectives(
           positioning.directives.floatingDirective,

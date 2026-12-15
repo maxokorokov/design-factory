@@ -1,0 +1,34 @@
+@use '../button/button.mixins' as btn-mixins;
+
+.df-date-input,
+:where(.df-date-range) {
+  display: block;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// The input group only sizes clear buttons; give the calendar button the same square footprint.
+// The minus 2px accounts for the border width of the input container.
+.df-input-group .df-input-container .df-datepicker-toggle {
+  flex: 0 0 calc(2.25rem - 2px);
+}
+
+.df-input-group.df-input-group-sm .df-input-container .df-datepicker-toggle {
+  flex-basis: calc(1.875rem - 2px);
+}
+
+.df-input-group.df-input-group-lg .df-input-container .df-datepicker-toggle {
+  flex-basis: calc(3rem - 2px);
+}
+
+// While its panel is open, the calendar button shows its pressed style, like an open dropdown toggle.
+.df-btn.df-btn-text.df-btn-primary.df-datepicker-toggle.df-show:not(:disabled) {
+  @include btn-mixins.button-state('basic', 'primary', 'text', 'pressed');
+}
+
+.df-date-range-separator {
+  flex: none;
+  color: var(--df-color-subtext-foreground);
+}

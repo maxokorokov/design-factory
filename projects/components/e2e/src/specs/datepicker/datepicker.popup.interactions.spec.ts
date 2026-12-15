@@ -1,7 +1,11 @@
 import { expect } from '@playwright/test';
 import { test } from '../../test';
 
-test('popup keyboard navigation, selection and focus restoration @legacy', async ({ page, setView, DatepickerPO }) => {
+test('popup keyboard navigation, selection and focus restoration @legacy', async ({
+  page,
+  setView,
+  DatepickerLegacyPO
+}) => {
   await setView({ media: 'xs' });
   await page.clock.setFixedTime('2024-01-01T12:00:00Z');
   await page.goto('/datepicker/popup/interactions');
@@ -10,7 +14,7 @@ test('popup keyboard navigation, selection and focus restoration @legacy', async
   const after = page.getByRole('button', { name: 'After datepicker' });
   const input = page.getByRole('textbox', { name: 'Date to pick' });
   const toggle = page.getByRole('button', { name: 'Toggle datepicker' });
-  const calendar = DatepickerPO.get();
+  const calendar = DatepickerLegacyPO.get();
   const previous = calendar.previousMonthButton;
   const next = calendar.nextMonthButton;
   const selected = calendar.day({ year: 2024, month: 4, day: 15 });
